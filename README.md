@@ -50,6 +50,24 @@ generation requires an AI provider.
 - **Quizzes with feedback** and **SM-2-lite spaced reviews**.
 - **Dashboard** — progress, streak, 14-day activity, quiz average, due reviews.
 
+## Screenshots
+
+| Percorsi | Percorso |
+|---|---|
+| ![I tuoi percorsi](docs/screenshots/home.png) | ![Panoramica del percorso](docs/screenshots/path.png) |
+
+| Lezione e tutor | Verifica |
+|---|---|
+| ![Lezione con tutor e citazioni](docs/screenshots/lesson.png) | ![Quiz con risultati e feedback](docs/screenshots/quiz.png) |
+
+| Notebook | Dashboard |
+|---|---|
+| ![Notebook con le fonti](docs/screenshots/notebook.png) | ![Dashboard con statistiche e heatmap](docs/screenshots/dashboard.png) |
+
+| Impostazioni | Vista mobile |
+|---|---|
+| ![Impostazioni del provider AI](docs/screenshots/settings.png) | ![Layout mobile a 390px](docs/screenshots/mobile.png) |
+
 ## Documentation
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — API contract, schema, algorithms.
