@@ -1,0 +1,45 @@
+/* Placeholder shell CSS: the real frontend replaces this file. */
+:root {
+  color-scheme: light dark;
+  --bg: #f7f6f2;
+  --fg: #1f2328;
+  --muted: #5b6470;
+  --accent: #2f6f5e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181c;
+    --fg: #e8eaed;
+    --muted: #9aa3ad;
+    --accent: #6fc3a9;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+#app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.shell-header h1 {
+  margin: 0 0 0.25rem;
+  color: var(--accent);
+}
+
+.shell-header p {
+  margin: 0;
+  color: var(--muted);
+}
