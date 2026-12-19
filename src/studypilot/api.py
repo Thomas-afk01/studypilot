@@ -265,6 +265,7 @@ def create_app(db_path: str | None = None, *, llm_client: object | None = None) 
     @app.delete("/api/paths/{path_id}")
     def delete_path(path_id: int, conn: Conn) -> dict:
         _load_path(conn, path_id)
+        conn.execute("DELETE FROM events WHERE path_id = ?", (path_id,))
         conn.execute("DELETE FROM paths WHERE id = ?", (path_id,))
         conn.commit()
         return {"deleted": True}

@@ -242,6 +242,8 @@ def test_get_path_detail_and_delete(client):
     detail = client.get(f"/api/paths/{path['id']}").json()
     assert detail["id"] == path["id"]
     assert detail["modules"][0]["lessons"][0]["id"] == path["next_lesson_id"]
+    first_lesson = detail["modules"][0]["lessons"][0]["id"]
+    client.patch(f"/api/lessons/{first_lesson}", json={"status": "done"})
     deleted = client.delete(f"/api/paths/{path['id']}")
     assert deleted.status_code == 200
     assert deleted.json() == {"deleted": True}
@@ -251,6 +253,17 @@ def test_get_path_detail_and_delete(client):
     assert client.get(f"/api/paths/{path['id']}/next").status_code == 404
     lesson_id = path["modules"][0]["lessons"][0]["id"]
     assert client.get(f"/api/lessons/{lesson_id}").status_code == 404
+    # Deleting a path also clears its activity events (no orphan contributions to the streak).
+    other = _create_path(client, title="Secondo piano")
+    other_lesson = other["modules"][0]["lessons"][0]["id"]
+    client.patch(f"/api/lessons/{other_lesson}", json={"status": "done"})
+    dash_before = client.get(f"/api/paths/{other['id']}/dashboard").json()
+    assert dash_before["streak"]["today_active"] is True
+    assert client.delete(f"/api/paths/{other['id']}").status_code == 200
+    third = _create_path(client, title="Terzo piano")
+    dash_after = client.get(f"/api/paths/{third['id']}/dashboard").json()
+    assert dash_after["streak"] == {"current": 0, "best": 0, "today_active": False}
+    assert sum(day["count"] for day in dash_after["activity"]) == 0
 
 
 def test_next_endpoint_transitions_and_review_due(client):
@@ -535,7 +548,8 @@ def test_quiz_endpoints_offline_409_and_ai_flow(tmp_path):
         detail = client.get(f"/api/lessons/{lesson_id}").json()
         assert detail["has_quiz"] is True
 
-        # Grading via API.
+        # Grading via API (the lesson must be completed for the review to be scheduled).
+        assert client.patch(f"/api/lessons/{lesson_id}", json={"status": "done"}).status_code == 200
         attempt = client.post(
             f"/api/quizzes/{quiz['quiz_id']}/attempt", json={"answers": [0, 1, 2, 0]}
         )
