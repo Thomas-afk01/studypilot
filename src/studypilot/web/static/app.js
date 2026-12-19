@@ -1545,9 +1545,16 @@
           h("div", { class: "score-label" }, passed ? "Soglia superata (70%)" : "Soglia non superata (serve 70%)")
         )
       ));
-      var bannerText = passed
-        ? "Promosso — ripasso programmato per il " + fmtDate(attempt.review_due_at) + "."
-        : "Rivedi la lezione e riprova — il ripasso è riprogrammato per il " + fmtDate(attempt.review_due_at) + ".";
+      var bannerText;
+      if (attempt.review_due_at) {
+        bannerText = passed
+          ? "Promosso — ripasso programmato per il " + fmtDate(attempt.review_due_at) + "."
+          : "Rivedi la lezione e riprova — il ripasso è riprogrammato per il " + fmtDate(attempt.review_due_at) + ".";
+      } else {
+        bannerText = passed
+          ? "Promosso. Completa la lezione per programmare il ripasso."
+          : "Rivedi la lezione e riprova quando vuoi.";
+      }
       wrap.appendChild(h("div", { class: "quiz-result-banner " + (passed ? "passed" : "failed") },
         iconEl(passed ? "check" : "refresh"),
         h("span", null, bannerText)

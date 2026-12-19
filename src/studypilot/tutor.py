@@ -592,15 +592,20 @@ def grade_attempt(
         conn, "quiz_attempt", path_id=path_id, lesson_id=lesson_id, created_at=now_iso
     )
     conn.commit()
-    if passed:
-        review = progress.review_schedule_pass(conn, lesson_id, now=now_iso)
-    else:
-        review = progress.review_schedule_fail(conn, lesson_id, now=now_iso)
+    lesson_row = conn.execute("SELECT status FROM lessons WHERE id = ?", (lesson_id,)).fetchone()
+    lesson_done = lesson_row is not None and lesson_row["status"] == "done"
+    review_due_at: str | None = None
+    if lesson_done:
+        if passed:
+            review = progress.review_schedule_pass(conn, lesson_id, now=now_iso)
+        else:
+            review = progress.review_schedule_fail(conn, lesson_id, now=now_iso)
+        review_due_at = review["due_at"]
     return {
         "score": score,
         "total": total,
         "pct": pct,
         "passed": passed,
         "feedback": feedback,
-        "review_due_at": review["due_at"],
+        "review_due_at": review_due_at,
     }

@@ -7,7 +7,7 @@ import json
 import pytest
 from conftest import FakeLLM
 
-from studypilot import llm, tutor
+from studypilot import llm, progress, tutor
 
 SECTION_TITLES = [
     "## Obiettivo",
@@ -356,6 +356,7 @@ def _create_quiz(conn, lesson_id, fake_payload=None):
 
 def test_grade_attempt_passed_schedules_review(conn, sample_path):
     lesson_id = sample_path["lesson_ids"][0]
+    progress.set_lesson_status(conn, lesson_id, "done", now="2026-12-18T09:00:00+00:00")
     quiz = _create_quiz(conn, lesson_id)
     result = tutor.grade_attempt(
         conn,
@@ -390,6 +391,7 @@ def test_grade_attempt_passed_schedules_review(conn, sample_path):
 
 def test_grade_attempt_failed_resets_review(conn, sample_path):
     lesson_id = sample_path["lesson_ids"][0]
+    progress.set_lesson_status(conn, lesson_id, "done", now="2026-12-18T09:00:00+00:00")
     quiz = _create_quiz(conn, lesson_id)
     result = tutor.grade_attempt(
         conn, quiz["quiz_id"], [0, 0, 0, 0], now="2026-12-18T11:00:00+00:00"
@@ -402,6 +404,26 @@ def test_grade_attempt_failed_resets_review(conn, sample_path):
     assert review["interval_days"] == 1
     assert review["repetitions"] == 0
     assert review["ease"] == pytest.approx(2.18)
+
+
+def test_grade_attempt_on_incomplete_lesson_does_not_schedule_review(conn, sample_path):
+    lesson_id = sample_path["lesson_ids"][0]
+    quiz = _create_quiz(conn, lesson_id)
+    for answers in ([0, 1, 2, 0], [0, 0, 0, 0]):
+        result = tutor.grade_attempt(
+            conn, quiz["quiz_id"], answers, now="2026-12-18T11:00:00+00:00"
+        )
+        assert result["review_due_at"] is None
+    reviews = conn.execute(
+        "SELECT COUNT(*) FROM reviews WHERE lesson_id = ?", (lesson_id,)
+    ).fetchone()[0]
+    assert reviews == 0
+    event_types = {
+        row["type"]
+        for row in conn.execute("SELECT type FROM events WHERE lesson_id = ?", (lesson_id,)).fetchall()
+    }
+    assert "quiz_attempt" in event_types
+    assert "review_completed" not in event_types
 
 
 def test_grade_attempt_validation_errors(conn, sample_path):
