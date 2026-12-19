@@ -96,7 +96,7 @@ Other commands:
 
 ```bash
 uv run studypilot --help                      # --host --port --db --seed-demo
-uv run pytest -o addopts="" -q                # 139 tests, no network
+uv run pytest -o addopts="" -q                # 142 tests, no network
 uv run ruff check .
 ```
 
@@ -143,7 +143,7 @@ Full contract (schema, endpoints, algorithms, JSON shapes) in
 
 ## Tests
 
-139 pytest tests, no network: `fastapi.testclient.TestClient` on temporary SQLite files, a
+142 pytest tests, no network: `fastapi.testclient.TestClient` on temporary SQLite files, a
 fake LLM client, every API route happy path + error paths, parser/template planner, BM25
 ranking, JSON repair, SM-2 math, streak boundaries, seed demo. CI runs ruff + pytest on
 Python 3.11, 3.12 and 3.13.
