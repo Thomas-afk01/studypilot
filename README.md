@@ -80,8 +80,9 @@ uv run studypilot --seed-demo
 # open http://127.0.0.1:8000
 ```
 
-`--seed-demo` loads the bundled Operations study plan (7 modules, 25 lessons), attaches the
-three starter sources, and seeds a little history so the dashboard is alive.
+`--seed-demo` loads the bundled sample study plan (7 modules, 25 lessons on operations and
+payroll automation), attaches the three starter sources, and seeds a little history so the
+dashboard is alive.
 
 Optional AI provider — configure it from **Impostazioni** or with environment variables:
 

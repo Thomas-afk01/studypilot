@@ -43,7 +43,7 @@ src/studypilot/
   llm.py                 # LLMClient (OpenAI-compatible), JSON parse/repair, errors
   tutor.py               # lesson content, tutor chat, quiz generation & grading
   progress.py            # lesson status, events, streak, dashboard, SM-2 reviews
-  seed.py                # --seed-demo: example Operations path + sources
+  seed.py                # --seed-demo: sample path + sources
   api.py                 # FastAPI app factory, page routes, JSON API
   prompts/               # *.md system prompts (package data)
   web/templates/index.html

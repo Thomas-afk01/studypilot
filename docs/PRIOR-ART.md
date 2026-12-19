@@ -25,9 +25,9 @@ small enough to read in an afternoon.
 3. **One tiny dependency set.** FastAPI + SQLite + a single HTML/JS shell, no build step,
    no vector database, no account, no CDN; the whole app is a handful of readable Python
    modules and one SQLite file.
-4. **Italian-first for a concrete case.** The bundled example plan is a real 14-day study
-   plan (Operations & Payroll Automation) with Italian sources, so the demo doubles as a
-   working setup rather than a toy dataset.
+4. **Italian-first for a concrete case.** The bundled example plan is a realistic 14-day
+   study plan (operations & payroll automation) with Italian sources, so the demo doubles
+   as a working setup rather than a toy dataset.
 
 ## Not built (deliberately, for now)
 
