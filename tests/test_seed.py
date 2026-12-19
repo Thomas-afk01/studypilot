@@ -120,7 +120,10 @@ def test_seed_demo_with_custom_repo_root_and_missing_plan(conn, tmp_path):
         seed.seed_demo(conn, today="2026-12-18", repo_root=tmp_path)
     root = tmp_path / "repo"
     (root / "examples" / "sources").mkdir(parents=True)
-    shutil.copy(REPO_ROOT / "examples" / "operations-automation-study-plan.md", root / "examples" / "operations-automation-study-plan.md")
+    shutil.copy(
+        REPO_ROOT / "examples" / "operations-automation-study-plan.md",
+        root / "examples" / "operations-automation-study-plan.md",
+    )
     (root / "examples" / "sources" / "nota.md").write_text(
         "# Nota di prova\n\nContenuto di prova abbastanza lungo per un chunk.\n", encoding="utf-8"
     )

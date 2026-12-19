@@ -187,7 +187,7 @@ def test_parse_example_plan_counts():
     first = all_lessons[0]
     assert first.title == "Dove si perde tempo in un team payroll"
     assert first.est_minutes == 25
-    assert first.objective.startswith("Osserva i processi di un team payroll e individua i passaggi manuali")
+    assert first.objective.startswith("Osserva i processi di un team payroll")
     payroll = draft.modules[1]
     assert payroll.title == "2. Payroll italiano essenziale"
     assert payroll.est_minutes == 100

@@ -1,9 +1,10 @@
 """Deterministic demo seeding (--seed-demo).
 
-Creates the "Operations & Payroll Automation" path from ``examples/operations-automation-study-plan.md``,
-attaches every ``examples/sources/*.md`` file as a notebook source, generates template
-lesson content for the first lesson and completes the first two lessons on ``today - 2``
-and ``today - 1`` so the dashboard has activity, a streak and due reviews.
+Creates the "Operations & Payroll Automation" path from
+``examples/operations-automation-study-plan.md``, attaches every ``examples/sources/*.md``
+file as a notebook source, generates template lesson content for the first lesson and
+completes the first two lessons on ``today - 2`` and ``today - 1`` so the dashboard has
+activity, a streak and due reviews.
 """
 
 from __future__ import annotations
