@@ -140,8 +140,20 @@ def _split_long_section(text: str) -> list[str]:
     return chunks
 
 
-def chunk_markdown(text: str) -> list[ChunkData]:
-    """Split Markdown on headings (#..####), keeping a heading path per chunk."""
+def _norm_title(value: str | None) -> str:
+    """Normalise a title for comparison (strip markdown emphasis, collapse spaces)."""
+    if not value:
+        return ""
+    cleaned = value.replace("**", "").replace("__", "").replace("`", "")
+    return " ".join(cleaned.split()).casefold()
+
+
+def chunk_markdown(text: str, title: str | None = None) -> list[ChunkData]:
+    """Split Markdown on headings (#..####), keeping a heading path per chunk.
+
+    When ``title`` matches the document's leading ``#`` heading, that heading is left out
+    of the heading path so citations do not repeat the source title.
+    """
     normalised = text.replace("\r\n", "\n").replace("\r", "\n")
     lines = normalised.split("\n")
     # heading path entries: (level, title)
@@ -150,6 +162,7 @@ def chunk_markdown(text: str) -> list[ChunkData]:
     current_heading = "Introduzione"
     current_lines: list[str] = []
     in_fence = False
+    normalised_title = _norm_title(title)
     for line in lines:
         stripped = line.lstrip()
         if stripped.startswith("```") or stripped.startswith("~~~"):
@@ -162,11 +175,19 @@ def chunk_markdown(text: str) -> list[ChunkData]:
                 if current_lines:
                     sections.append((current_heading, current_lines))
                 level = len(match.group(1))
-                title = match.group(2).strip()
+                heading_title = match.group(2).strip()
                 while stack and stack[-1][0] >= level:
                     stack.pop()
-                stack.append((level, title))
-                current_heading = " / ".join(item[1] for item in stack)
+                stack.append((level, heading_title))
+                parts = [item[1] for item in stack]
+                if (
+                    normalised_title
+                    and stack
+                    and stack[0][0] == 1
+                    and _norm_title(stack[0][1]) == normalised_title
+                ):
+                    parts = parts[1:]
+                current_heading = " / ".join(parts) if parts else "Introduzione"
                 current_lines = []
                 continue
         current_lines.append(line)
@@ -346,7 +367,7 @@ def add_source(
         (path_id, title, filename, kind, normalised, created_at),
     )
     source_id = int(cur.lastrowid)
-    chunks = chunk_markdown(normalised)
+    chunks = chunk_markdown(normalised, title=title)
     for chunk in chunks:
         conn.execute(
             "INSERT INTO chunks (source_id, path_id, position, heading, text) VALUES (?, ?, ?, ?, ?)",

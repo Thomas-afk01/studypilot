@@ -68,6 +68,37 @@ def test_chunk_markdown_drops_short_chunks_and_empty_sections():
     assert chunks[0].heading == "Titolo / Terza"
 
 
+def test_chunk_markdown_leaves_out_title_matching_first_heading():
+    markdown = (
+        "# Glossario payroll\n\n"
+        "## Cedolino\n\nContenuto abbastanza lungo per diventare un chunk.\n\n"
+        "## Contributi\n\nAltro contenuto abbastanza lungo per un chunk.\n"
+    )
+    chunks = notebook.chunk_markdown(markdown, title="Glossario payroll")
+    assert [chunk.heading for chunk in chunks] == ["Cedolino", "Contributi"]
+    chunks_without_title = notebook.chunk_markdown(markdown)
+    assert chunks_without_title[0].heading == "Glossario payroll / Cedolino"
+    other_title = notebook.chunk_markdown(markdown, title="Un altro titolo")
+    assert other_title[0].heading == "Glossario payroll / Cedolino"
+
+
+def test_add_source_headings_do_not_repeat_the_source_title(conn, sample_path):
+    source_id = notebook.add_source(
+        conn,
+        sample_path["path_id"],
+        title="Glossario payroll",
+        content=(
+            "# Glossario payroll\n\n"
+            "## Cedolino\n\nContenuto abbastanza lungo per diventare un chunk.\n"
+        ),
+        kind="md",
+    )
+    rows = conn.execute(
+        "SELECT heading FROM chunks WHERE source_id = ? ORDER BY position", (source_id,)
+    ).fetchall()
+    assert [row["heading"] for row in rows] == ["Cedolino"]
+
+
 def test_chunk_long_section_splits_with_overlap_and_size_limit():
     sentence = "Questa è una frase di prova che parla di query e ticket. "
     text = "# Lunga\n\n" + sentence * 50
